@@ -117,3 +117,107 @@ G 0 <br>
 <h2>Sample Output</h2>
 <hr>
 Path found: ['A', 'E', 'D', 'G']
+
+**PROGRAM**
+
+```
+from collections import defaultdict
+
+# Dictionary to store heuristic values
+H_dist = {
+    'A': 11,
+    'B': 6,
+    'C': 99,
+    'D': 1,
+    'E': 7,
+    'G': 0
+}
+
+# Graph representation
+Graph_nodes = defaultdict(list)
+Graph_nodes['A'] = [('B', 2), ('E', 3)]
+Graph_nodes['B'] = [('C', 1), ('G', 9)]
+Graph_nodes['E'] = [('D', 6)]
+Graph_nodes['D'] = [('G', 1)]
+
+
+def get_neighbors(node):
+    """Returns the neighbors of the given node."""
+    return Graph_nodes.get(node, [])
+
+
+def heuristic(node):
+    """Returns the heuristic value of the node (defaults to 0 if missing)."""
+    return H_dist.get(node, 0)
+
+
+def aStarAlgo(start_node, stop_node):
+    # Check if start_node exists in the graph
+    if start_node not in Graph_nodes:
+        print(f"Start node '{start_node}' not found in graph!")
+        return None
+
+    # Open set contains nodes to be explored
+    open_set = {start_node}
+    # Closed set contains explored nodes
+    closed_set = set()
+
+    # Cost from start node
+    g = {start_node: 0}
+
+    # Parent dictionary
+    parents = {start_node: start_node}
+
+    while open_set:
+        # Find node with minimum f(n) = g(n) + h(n)
+        n = min(open_set, key=lambda v: g[v] + heuristic(v))
+
+        # Goal reached
+        if n == stop_node:
+            path = []
+
+            while parents[n] != n:
+                path.append(n)
+                n = parents[n]
+
+            path.append(start_node)
+            path.reverse()
+
+            print("Shortest Path:", " -> ".join(map(str, path)))
+            print("Total Cost:", g[stop_node])
+            return path
+
+        # Explore neighbors
+        for (m, weight) in get_neighbors(n):
+            if m not in open_set and m not in closed_set:
+                open_set.add(m)
+                parents[m] = n
+                g[m] = g[n] + weight
+            else:
+                if g[m] > g[n] + weight:
+                    g[m] = g[n] + weight
+                    parents[m] = n
+
+                    if m in closed_set:
+                        closed_set.remove(m)
+                        open_set.add(m)
+
+        open_set.remove(n)
+        closed_set.add(n)
+
+    print("Path does not exist!")
+    return None
+
+
+# Run the algorithm
+if __name__ == "__main__":
+    aStarAlgo('A', 'G')
+```
+
+**OUTPUT**
+
+<img width="891" height="275" alt="image" src="https://github.com/user-attachments/assets/8b9e6a57-314b-4597-b83c-e8942678916e" />
+
+**RESULT**
+Thus,the program is successfully ImplementA * Search algorithm for a Graph using Python 3.
+
